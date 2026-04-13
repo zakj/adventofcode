@@ -21,15 +21,19 @@ class DayRun(NamedTuple):
     is_correct: bool
 
 
-def format_duration(seconds: float):
-    color = "red" if seconds > 0.5 else "yellow" if seconds > 0.1 else "dim"
-    value = (
+def seconds_to_str(seconds: float) -> str:
+    return (
         f"{seconds:.2f}s"
         if seconds >= 1
         else f"{seconds * 1000:.0f}ms"
         if seconds > 0.001
         else "< 1ms"
     )
+
+
+def format_duration(seconds: float) -> str:
+    color = "red" if seconds > 0.5 else "yellow" if seconds > 0.1 else "dim"
+    value = seconds_to_str(seconds)
     return f"[{color}]{value}[/]"
 
 
@@ -88,6 +92,7 @@ class Year(BaseUI):
     def __init__(self, year: str):
         super().__init__()
         self.stars = 0
+        self.duration = 0.0
         self.max_stars = 24 if int(year) >= 2025 else 50
         self.title = year
         self.days = []
@@ -104,7 +109,7 @@ class Year(BaseUI):
         done = "[green]✓" if self.stars == self.max_stars else ""
         table.add_row(
             f"[bright_white italic]{self.title} {done}",
-            "",
+            seconds_to_str(self.duration),
             f"[bright_yellow]{self.stars}*",
         )
         return table
@@ -116,6 +121,7 @@ class Year(BaseUI):
         _, parts = self.days[-1]
         success = "[green]✓" if result == expected else "[red]×"
         parts.append(" ".join([format_duration(duration), success]))
+        self.duration += duration
         if result == expected:
             self.stars += 1
             # The last day each year only has one part; the last star is free.
