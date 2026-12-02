@@ -1,44 +1,33 @@
 from collections import Counter
+from itertools import pairwise
 
 from aoc import main
 
 positions = {c: n for n, c in enumerate("roygbv")}
+start = "r"
 
 
 def distance(src: str, dst: str) -> int:
-    if positions[src] < positions[dst]:
-        return positions[dst] - positions[src]
-    elif positions[src] > positions[dst]:
-        return len(positions) - positions[src] + positions[dst]
-    else:
-        return len(positions)
+    return (positions[dst] - positions[src]) % len(positions) or len(positions)
 
 
 def total_distance(program: str) -> int:
-    traveled = 0
-    cur = "r"
-    for c in program.strip():
-        traveled += distance(cur, c)
-        cur = c
-    return traveled
+    return sum(distance(cur, dst) for cur, dst in pairwise(start + program.strip()))
 
 
 def rearranged_total_distance(program: str) -> int:
-    remaining = dict(Counter(program.strip()))
+    remaining = Counter(program.strip())
     traveled = 0
-    cur = "r"
+    cur = start
     while remaining:
-        dist, c = max([(distance(cur, c), c) for c in remaining])
-        traveled += dist
-        cur = c
-        remaining[c] -= 1
-        if remaining[c] < 1:
-            del remaining[c]
+        dst = max(remaining, key=lambda c: distance(cur, c))
+        traveled += distance(cur, dst) + len(positions) * (remaining.pop(dst) - 1)
+        cur = dst
     return traveled
 
 
 if __name__ == "__main__":
     main(
-        lambda s: total_distance(s),
-        lambda s: rearranged_total_distance(s),
+        total_distance,
+        rearranged_total_distance,
     )
