@@ -1,57 +1,44 @@
 from collections import Counter
-from itertools import cycle
 
 from aoc import main
 
-waypoints = "roygbv"
-w = {c: n for n, c in enumerate(waypoints)}
+positions = {c: n for n, c in enumerate("roygbv")}
 
 
-def part1(program: str) -> int:
+def distance(src: str, dst: str) -> int:
+    if positions[src] < positions[dst]:
+        return positions[dst] - positions[src]
+    elif positions[src] > positions[dst]:
+        return len(positions) - positions[src] + positions[dst]
+    else:
+        return len(positions)
+
+
+def total_distance(program: str) -> int:
     traveled = 0
     cur = "r"
     for c in program.strip():
-        if w[c] == w[cur]:
-            traveled += len(w)
-        elif w[c] > w[cur]:
-            traveled += w[c] - w[cur]
-        elif w[c] < w[cur]:
-            traveled += len(w) - w[cur] + w[c]
+        traveled += distance(cur, c)
         cur = c
     return traveled
 
 
-def part2(program: str) -> int:
-    p = Counter(program.strip())
+def rearranged_total_distance(program: str) -> int:
+    remaining = dict(Counter(program.strip()))
     traveled = 0
     cur = "r"
-    while p.total():
-        print(p)
-        best = []
-        for c, n in w.items():
-            if p[c] < 1:
-                continue
-            value = 0
-            if w[c] == w[cur]:
-                value = len(w)
-            elif w[c] > w[cur]:
-                value = w[c] - w[cur]
-            elif w[c] < w[cur]:
-                value = len(w) - w[cur] + w[c]
-            best.append((value, c))
-        best.sort(reverse=True)
-        print("B", best)
-        value, c = best[0]
-        traveled += value
+    while remaining:
+        dist, c = max([(distance(cur, c), c) for c in remaining])
+        traveled += dist
         cur = c
-        p.subtract({c: 1})
-        print("  ", p)
-
+        remaining[c] -= 1
+        if remaining[c] < 1:
+            del remaining[c]
     return traveled
 
 
 if __name__ == "__main__":
     main(
-        lambda s: part1(s),
-        lambda s: part2(s),
+        lambda s: total_distance(s),
+        lambda s: rearranged_total_distance(s),
     )
