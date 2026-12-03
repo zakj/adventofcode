@@ -1,40 +1,38 @@
-from itertools import permutations
+from itertools import combinations
 
 from aoc import main
-from aoc.coords import Grid
+from aoc.coords import Grid, Point, find_bounds
+
+Trees = set[Point]
 
 
-def parse(s: str) -> Grid:
-    return Grid(s)
+def parse(s: str) -> Trees:
+    return set(Grid(s).findall("#"))
 
 
-def part1(g: Grid) -> int:
+def count_aligned_squares(trees: Trees) -> int:
+    _, (max_x, max_y) = find_bounds(trees)
     squares = 0
-    max_d = max(g.width, g.height)
-    for x in range(0, g.width):
-        for y in range(0, g.height):
-            if g[x, y] != "#":
-                continue
-            for d in range(1, min(max_d - x, max_d - y)):
-                if g[x + d, y] == "#" and g[x, y + d] == "#" and g[x + d, y + d] == "#":
-                    squares += 1
+    for x, y in trees:
+        for d in range(1, min(max_x - x, max_y - y) + 1):
+            if (x + d, y) in trees and (x, y + d) in trees and (x + d, y + d) in trees:
+                squares += 1
     return squares
 
 
-def part2(g: Grid) -> int:
+def count_all_squares(trees: Trees) -> int:
     squares = 0
-    trees = set(g.findall("#"))
-    for (ax, ay), (bx, by) in permutations(trees, 2):
-        dx = bx - ax
-        dy = by - ay
-        candidates = [(ax - dy, ay + dx), (bx - dy, by + dx)]
-        if all(p in trees for p in candidates):
+    for (ax, ay), (bx, by) in combinations(sorted(trees), 2):
+        dx, dy = bx - ax, by - ay
+        if dx <= 0 or dy < 0:
+            continue
+        if (ax - dy, ay + dx) in trees and (bx - dy, by + dx) in trees:
             squares += 1
-    return int(squares / 4)
+    return squares
 
 
 if __name__ == "__main__":
     main(
-        lambda s: part1(parse(s)),
-        lambda s: part2(parse(s)),
+        lambda s: count_aligned_squares(parse(s)),
+        lambda s: count_all_squares(parse(s)),
     )
