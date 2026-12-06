@@ -1,174 +1,81 @@
-from collections import deque
-from math import sqrt
+from collections import defaultdict
+from itertools import product
+from math import isqrt
 
 from aoc import main
 from aoc.coords import Point, subp
-from aoc.parse import line_parser
+from aoc.parse import all_numbers
+
+Lights = dict[int, set[int]]
 
 
-@line_parser
-def parse(line: str) -> tuple[int, set[int]]:
-    id, conns = line.split("-")
-    return int(id), {int(d) for d in conns.split(",")}
-
-
-def part1_broken(lights_list) -> int:
-    lights = {}
-    for src, dsts in lights_list:
-        if src not in lights:
-            lights[src] = dsts
-        else:
-            lights[src] |= dsts
+def parse(s: str) -> Lights:
+    lights = defaultdict(set)
+    for line in s.splitlines():
+        src, *dsts = all_numbers(line, unsigned=True)
         for dst in dsts:
-            if dst not in lights:
-                lights[dst] = {src}
-            else:
-                lights[dst].add(src)
-
-    for k, v in lights.items():
-        if len(v) == 2:
-            start = k
-            break
-    else:
-        raise Exception()
-
-    size = int(sqrt(len(lights)))
-    grid = {(0, 0): start}
-    grid_rev = {start: (0, 0)}
-    q = deque([((0, 0), l) for l in lights[start]])
-    while q:
-        (px, py), cur = q.popleft()
-        if cur in grid_rev:
-            continue
-        next_grid = (px + 1, py)
-        if next_grid in grid or (next_grid[0] >= size):
-            next_grid = (px, py + 1)
-        if next_grid in grid:
-            raise Exception
-        grid[next_grid] = cur
-        grid_rev[cur] = next_grid
-        q += [(next_grid, l) for l in list(lights[cur])]
-
-    return grid[size // 2, size // 2]
+            lights[src].add(dst)
+            lights[dst].add(src)
+    return lights
 
 
-def part1(lights_list) -> int:
-    lights = {}
-    for src, dsts in lights_list:
-        if src not in lights:
-            lights[src] = dsts
-        else:
-            lights[src] |= dsts
-        for dst in dsts:
-            if dst not in lights:
-                lights[dst] = {src}
-            else:
-                lights[dst].add(src)
+def build_grid(lights: Lights) -> dict[int, Point]:
+    corner = next(n for n in lights if len(lights[n]) == 2)
+    grid = {corner: (0, 0)}
+    size = isqrt(len(lights))
 
-    for k, v in lights.items():
-        if len(v) == 2:
-            start = k
-            break
-    else:
-        raise Exception()
+    row = [corner]
+    for x in range(1, size):
+        light = next(n for n in lights[row[-1]] if len(lights[n]) < 4 and n not in grid)
+        grid[light] = (x, 0)
+        row.append(light)
 
-    size = int(sqrt(len(lights)))
-    top: list[int] = [start]
-    cur = start
-    while len(top) < size:
-        for n in lights[cur]:
-            if len(lights[n]) < 4 and n not in top:
-                top.append(n)
-                cur = n
-                break
+    for y in range(1, size):
+        next_row = []
+        for x, light in enumerate(row):
+            next_light = next(n for n in lights[light] if n not in grid)
+            grid[next_light] = (x, y)
+            next_row.append(next_light)
+        row = next_row
 
-    seen = set(top)
-    rows = [top]
-    while len(rows) < size:
-        row: list[int] = []
-        for light in rows[-1]:
-            (n,) = lights[light] - seen
-            row.append(n)
-        seen |= set(row)
-        rows.append(row)
-
-    return rows[size // 2][size // 2]
+    return grid
 
 
-def part2(lights_list) -> Point:
-    lights = {}
-    for src, dsts in lights_list:
-        if src not in lights:
-            lights[src] = dsts
-        else:
-            lights[src] |= dsts
-        for dst in dsts:
-            if dst not in lights:
-                lights[dst] = {src}
-            else:
-                lights[dst].add(src)
+def center_light(lights: Lights) -> int:
+    grid = build_grid(lights)
+    size = isqrt(len(lights))
+    mid = (size // 2, size // 2)
+    return next(n for n, p in grid.items() if p == mid)
 
-    for k, v in lights.items():
-        if len(v) == 2:
-            start = k
-            break
-    else:
-        raise Exception()
 
-    size = int(sqrt(len(lights)))
-    top: list[int] = [start]
-    cur = start
-    while len(top) < size:
-        for n in lights[cur]:
-            if len(lights[n]) < 4 and n not in top:
-                top.append(n)
-                cur = n
-                break
+def orient(p: Point, sx: int, sy: int, swap: bool) -> Point:
+    x, y = p
+    if swap:
+        x, y = y, x
+    return sx * x, sy * y
 
-    seen = set(top)
-    rows = [top]
-    while len(rows) < size:
-        row: list[int] = []
-        for light in rows[-1]:
-            (n,) = lights[light] - seen
-            row.append(n)
-        seen |= set(row)
-        rows.append(row)
 
-    def coords(rows, needle: int) -> Point:
-        for y, row in enumerate(rows):
-            for x, light in enumerate(row):
-                if light == needle:
-                    return (x, y)
-        raise Exception
+def anchored_position(lights: Lights) -> str:
+    anchors = {
+        1: (47, 30),
+        2: (29, 59),
+        3: (56, 35),
+    }
 
-    def check(rows):
-        a = subp(coords(rows, 1), (47, 30))
-        b = subp(coords(rows, 2), (29, 59))
-        c = subp(coords(rows, 3), (56, 35))
-        if a == b == c:
-            return a
-        return None
+    grid = build_grid(lights)
+    for o in product((1, -1), (1, -1), (False, True)):
+        offset = subp(orient(grid[1], *o), anchors[1])
+        if all(
+            subp(orient(grid[light], *o), anchor) == offset for light, anchor in anchors.items()
+        ):
+            x, y = subp(orient(grid[2026], *o), offset)
+            return f"{x},{y}"
 
-    # print("\n".join([" ".join(str(c) for c in row) for row in rows]) + "\n")
-    for _ in range(4):
-        rows = [x for x in zip(*reversed(rows))]
-        # print("\n".join([" ".join(str(c) for c in row) for row in rows]) + "\n")
-        if offs := check(rows):
-            return subp(coords(rows, 2026), offs)
-
-    rows = [x for x in zip(*rows)]
-    for _ in range(4):
-        rows = [x for x in zip(*reversed(rows))]
-        # print("\n".join([" ".join(str(c) for c in row) for row in rows]) + "\n")
-        if offs := check(rows):
-            return subp(coords(rows, 2026), offs)
-
-    raise Exception
+    raise ValueError("no match")
 
 
 if __name__ == "__main__":
     main(
-        lambda s: part1(parse(s)),
-        lambda s: ",".join(str(x) for x in part2(parse(s))),
+        lambda s: center_light(parse(s)),
+        lambda s: anchored_position(parse(s)),
     )
