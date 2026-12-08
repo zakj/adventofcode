@@ -3,7 +3,7 @@ from typing import Literal
 
 from aoc import main
 from aoc.coords import Point, addp
-from aoc.linalg import mprint, to_reduced_row_echelon_form
+from aoc.linalg import to_reduced_row_echelon_form
 from aoc.parse import all_numbers, line_parser
 
 Coeffs = tuple[dict[str, int], Point]
@@ -40,7 +40,8 @@ class Relative:
         return {self.name: 1, self.base: -1}, self.offset
 
 
-Instruction = At | Between | Relative
+Pending = Between | Relative
+Instruction = Pending | At
 
 
 @line_parser
@@ -63,15 +64,13 @@ def point_str(p: Point) -> str:
     return f"{x},{y}"
 
 
-def find_coords(items: list[Instruction], key: str) -> str:
-    known: dict[str, Point] = {}
-
+def propagate(items: list[Instruction]) -> tuple[dict[str, Point], list[Pending]]:
+    known: dict[str, Point] = {item.name: item.p for item in items if isinstance(item, At)}
+    pending: list[Pending] = [item for item in items if not isinstance(item, At)]
     while True:
-        todo: list[Between | Relative] = []
-        for item in items:
+        todo: list[Pending] = []
+        for item in pending:
             match item:
-                case At(name, p):
-                    known[name] = p
                 case Between(name, a, b):
                     if a in known and b in known:
                         d = addp(known[a], known[b])
@@ -83,51 +82,61 @@ def find_coords(items: list[Instruction], key: str) -> str:
                         known[name] = addp(known[base], offset)
                     else:
                         todo.append(item)
-        if len(items) == len(todo):
+        if len(pending) == len(todo):
             break
-        items = todo
+        pending = todo
 
+    return known, pending
+
+
+def build_row(
+    item: Pending, known: dict[str, Point], columns: dict[str, int], axis: Literal[0, 1]
+) -> list[int]:
+    amounts, constant = item.to_coeffs()
+    row = [0] * len(columns)
+    row.append(constant[axis])
+    for name, amount in amounts.items():
+        if name in known:
+            row[-1] -= known[name][axis] * amount
+        else:
+            row[columns[name]] += amount
+    return row
+
+
+def solve_axis(
+    pending: list[Pending],
+    known: dict[str, Point],
+    columns: dict[str, int],
+    key: str,
+    axis: Literal[0, 1],
+) -> int:
+    rref = to_reduced_row_echelon_form([build_row(item, known, columns, axis) for item in pending])
+    col = columns[key]
+    for row in rref:
+        if row[col] == 1:
+            amount = row[-1]
+            if sum(1 for c in row[:-1] if c) != 1 or amount.denominator != 1:
+                break
+            return int(amount)
+    raise ValueError(f"unable to find {key}")
+
+
+def find_coords(items: list[Instruction], key: str) -> str:
+    known, pending = propagate(items)
     if key in known:
         return point_str(known[key])
 
-    columns = {}
-    for item in items:
-        match item:
-            case Between(name, a, b):
-                columns.setdefault(name, len(columns))
-                columns.setdefault(a, len(columns))
-                columns.setdefault(b, len(columns))
-            case Relative(name, base, _):
-                columns.setdefault(name, len(columns))
-                columns.setdefault(base, len(columns))
+    columns: dict[str, int] = {}
+    for item in pending:
+        for name in item.to_coeffs()[0]:
+            if name not in known and name not in columns:
+                columns[name] = len(columns)
+    if key not in columns:
+        raise ValueError(f"{key} appears in no rules")
 
-    def build_row(
-        item: Between | Relative,
-        known: dict[str, Point],
-        columns: dict[str, int],
-        axis: Literal[0] | Literal[1],
-    ) -> list[int]:
-        amounts, constant = item.to_coeffs()
-        row = [0] * (len(columns))
-        row.append(constant[axis])
-        for name, amount in amounts.items():
-            if name in known:
-                row[-1] -= known[name][axis] * amount
-            else:
-                row[columns[name]] += amount
-        return row
-
-    x_matrix = []
-    y_matrix = []
-    for item in todo:
-        x_matrix.append(build_row(item, known, columns, 0))
-        y_matrix.append(build_row(item, known, columns, 1))
-
-    x_rref = to_reduced_row_echelon_form(x_matrix)
-    y_rref = to_reduced_row_echelon_form(y_matrix)
-    x = next(int(row[-1]) for row in x_rref if row[columns[key]] == 1)
-    y = next(int(row[-1]) for row in y_rref if row[columns[key]] == 1)
-    return point_str((x, y))
+    return point_str(
+        (solve_axis(pending, known, columns, key, 0), solve_axis(pending, known, columns, key, 1))
+    )
 
 
 if __name__ == "__main__":

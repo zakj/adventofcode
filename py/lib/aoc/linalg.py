@@ -27,7 +27,8 @@ def to_reduced_row_echelon_form(matrix: Matrix) -> Matrix[Fraction]:
     # - multiply a row by a non-zero scalar
     # - add a scalar multiple of one row to another
 
-    matrix = [[Fraction(x) for x in row] for row in matrix]
+    ZERO = Fraction(0)  # trivial speedup; creating these is expensive
+    matrix = [[Fraction(x) if x else ZERO for x in row] for row in matrix]
     m = len(matrix)
     n = len(matrix[0])
 
@@ -37,15 +38,19 @@ def to_reduced_row_echelon_form(matrix: Matrix) -> Matrix[Fraction]:
         # if no non-zero values exist in the column, move to next column
         pivot = matrix[row][col]
         if pivot == 0:
-            _, new_row = max((abs(matrix[y][col]), y) for y in range(row, m))
+            new_row = next((y for y in range(row, m) if matrix[y][col]), None)
+            if new_row is None:
+                continue
             pivot = matrix[new_row][col]
             if pivot == 0:
                 continue
             matrix[row], matrix[new_row] = matrix[new_row], matrix[row]
 
+        nonzero = [x for x in range(col, n) if matrix[row][x]]
+
         # set the pivot to 1 and normalize the pivot row
         if pivot != 1:
-            for x in range(col, n):
+            for x in nonzero:
                 matrix[row][x] /= pivot
 
         # eliminate every value above and below the pivot
@@ -55,7 +60,7 @@ def to_reduced_row_echelon_form(matrix: Matrix) -> Matrix[Fraction]:
                 continue
             factor = matrix[y][col]
             if factor:
-                for x in range(col, n):
+                for x in nonzero:
                     matrix[y][x] -= matrix[row][x] * factor
 
         row += 1
