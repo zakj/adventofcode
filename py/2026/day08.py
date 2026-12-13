@@ -1,50 +1,33 @@
+from bisect import bisect_left
+
 from aoc import main
 
 
-def parse(s: str):
-    values = [line.split()[-1] for line in s.splitlines()]
-    return (values[0], int(values[1]), int(values[2]))
-
-
-def part1(s):
-    seed, start, length = s
-    password = seed
-    n = 1
-    while len(password) < start + length:
-        password = password + "".join(reversed(password[n - 1 : n - 1 + n]))
-        n += 1
-    return password[start - 1 : start - 1 + length]
+def parse(s: str) -> tuple[str, int, int]:
+    seed, start, length = [line.split()[-1] for line in s.splitlines()]
+    return (seed, int(start), int(length))
 
 
 def length_after(seed: str, n: int) -> int:
-    return len(seed) + (n - 1) * n // 2
+    return len(seed) + n * (n + 1) // 2
 
 
-def search(low: int, high: int, pred: Callable[[int], bool]) -> int:
-    while low < high - 1:
-        x = (low + high) // 2
-        if pred(x):
-            high = x
-        else:
-            low = x
-    return high
+def char_at(seed: str, i: int) -> str:
+    length = len(seed)
+    while i >= length:
+        n = bisect_left(range(i + 2), i + 1, key=lambda step: length_after(seed, step))
+        offset = i - length_after(seed, n - 1)
+        i = range(n - 1, n - 1 + n)[::-1][offset]
+    return seed[i]
 
 
-def part2(s):
-    seed, start, length = s
-    start += 100000000000000
-    required_length = start + length
-    last_step = search(
-        1,
-        required_length // 2,
-        lambda n: length_after(seed, n) >= required_length,
-    )
-    print(last_step, length_after(seed, last_step))
-    return "wip"
+def extract_password(seed: str, start: int, length: int, start_offset=0) -> str:
+    start += start_offset
+    return "".join(char_at(seed, start - 1 + offset) for offset in range(length))
 
 
 if __name__ == "__main__":
     main(
-        lambda s: part1(parse(s)),
-        lambda s: part2(parse(s)),
+        lambda s: extract_password(*parse(s)),
+        lambda s: extract_password(*parse(s), 100000000000000),
     )
