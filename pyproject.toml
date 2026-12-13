@@ -8,11 +8,7 @@ license = { text = "MIT" }
 dependencies = ["aoc", "aocli", "mypy>=1.7.0", "ruff>=0.1.13"]
 
 [dependency-groups]
-dev = [
-    "pytest>=9.0.2",
-    "pytest-cov>=7.0.0",
-    "pytest-watcher>=0.4.3",
-]
+dev = ["pytest>=9.0.2", "pytest-cov>=7.0.0", "pytest-watcher>=0.4.3"]
 
 [tool.uv.sources]
 aocli = { workspace = true }
@@ -27,17 +23,10 @@ addopts = ["--cov-report=term-missing:skip-covered"]
 
 [tool.coverage.run]
 source = ["py/lib/aoc"]
-omit = [
-    "*/tests/*",
-    "*/__pycache__/*",
-    "py/lib/aoc/__init__.py",
-]
+omit = ["*/tests/*", "*/__pycache__/*", "py/lib/aoc/__init__.py"]
 
 [tool.coverage.report]
-exclude_also = [
-    "^\\s*\\.\\.\\.",
-    "raise NotImplementedError",
-]
+exclude_also = ["^\\s*\\.\\.\\.", "raise NotImplementedError"]
 
 [tool.pyright]
 typeCheckingMode = "standard"
@@ -55,6 +44,7 @@ line-length = 100
 isort.known-first-party = ["aoc"]
 select = ["B", "E", "F", "FURB", "I", "RUF", "SIM", "UP", "W"]
 ignore = [
-    "E741", # ambiguous variable name
+  "B023", # function definition does not bind loop variable
+  "E741", # ambiguous variable name
 ]
 allowed-confusables = ["×"]
