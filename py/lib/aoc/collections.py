@@ -3,7 +3,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Self
 
-from aoc.coords import Point, Rect
+from aoc.plane import XY, Rect
 
 
 class Bitmask(int):
@@ -119,10 +119,10 @@ class Range:
 
 # <https://en.wikipedia.org/wiki/Summed-area_table>
 class SummedAreaTable:
-    def __init__(self, width: int, height: int, valuefn: Callable[[Point], int]) -> None:
+    def __init__(self, width: int, height: int, valuefn: Callable[[XY], int]) -> None:
         self.width = width
         self.height = height
-        self.table: dict[Point, int] = defaultdict(int)
+        self.table: dict[XY, int] = defaultdict(int)
         for x in range(width):
             for y in range(height):
                 value = valuefn((x, y))

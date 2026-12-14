@@ -64,7 +64,7 @@ def perf(label: str = "") -> Generator[None]:
     print(timedelta(seconds=perf_counter() - start), label)
 
 
-# To make a class (vs its instance) iterable, used by coords.Dir.
+# To make a class (vs its instance) iterable, used by plane.Dir.
 class IterableClass[T](type):
     def classiter(self):
         raise NotImplementedError
