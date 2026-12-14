@@ -78,15 +78,15 @@ def dot3(a: Point3, b: Point3) -> int:
 
 
 def vadd[T: tuple[int, ...]](a: T, b: T) -> T:
-    return cast(T, tuple(map(add, a, b)))
+    return cast(T, tuple(map(add, a, b, strict=True)))
 
 
 def vmul[T: tuple[int, ...]](a: T, b: T) -> T:
-    return cast(T, tuple(map(mul, a, b)))
+    return cast(T, tuple(map(mul, a, b, strict=True)))
 
 
 def vsub[T: tuple[int, ...]](a: T, b: T) -> T:
-    return cast(T, tuple(map(sub, a, b)))
+    return cast(T, tuple(map(sub, a, b, strict=True)))
 
 
 def vinvert[T: tuple[int, ...]](a: T) -> T:
@@ -133,12 +133,12 @@ class Face:
     def y(self):
         return self.origin[1] // self.size
 
-    def distance(self, other: "Face") -> int:
+    def distance(self, other: Face) -> int:
         if not isinstance(other, Face):
             raise NotImplementedError
         return mdist(self.origin, other.origin) // self.size
 
-    def delta_to(self, other: "Face") -> Point:
+    def delta_to(self, other: Face) -> Point:
         if not isinstance(other, Face):
             raise NotImplementedError
         return vsub((other.x, other.y), (self.x, self.y))

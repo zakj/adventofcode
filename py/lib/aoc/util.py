@@ -46,15 +46,15 @@ def mod_range(x: int, lower: int, upper: int) -> int:
 
 
 def rotate_cw(lines: Sequence[str]) -> list[str]:
-    return ["".join(x).strip() for x in zip(*reversed(lines))]
+    return ["".join(x).strip() for x in zip(*reversed(lines), strict=True)]
 
 
 def rotate_ccw(lines: Sequence[str]) -> list[str]:
-    return list(reversed(["".join(x).strip() for x in zip(*lines)]))
+    return list(reversed(["".join(x).strip() for x in zip(*lines, strict=True)]))
 
 
 def flip_rows_cols(lines: Sequence[str]) -> list[str]:
-    return ["".join(x).strip() for x in zip(*lines)]
+    return ["".join(x).strip() for x in zip(*lines, strict=True)]
 
 
 @contextmanager
@@ -81,8 +81,7 @@ def ocr(lines: list[str], font: Literal["4x6"] | Literal["6x10"]) -> str:
     values = values[0]
     width = len(keys[0][0])
     keys = ["".join(letter) for letter in keys]
-    assert len(values) == len(keys)
-    mapping = {k: v for k, v in zip(keys, values)}
+    mapping = dict(zip(keys, values, strict=True))
     chars = []
     for i in range(0, len(lines[0]), width):
         chars.append(mapping["".join(l[i : i + width] for l in lines)])

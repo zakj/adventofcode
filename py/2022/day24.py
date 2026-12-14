@@ -1,5 +1,5 @@
+from collections.abc import Callable
 from functools import cache, partial
-from typing import Callable
 
 from aoc import main
 from aoc.coords import Dir, Point, Vector, find_bounds

@@ -1,7 +1,8 @@
 import re
 from collections import defaultdict
+from collections.abc import Callable
 from functools import reduce
-from typing import Callable, NamedTuple
+from typing import NamedTuple
 
 from aoc import main
 from aoc.parse import all_numbers, paras

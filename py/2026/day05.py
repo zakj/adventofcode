@@ -24,7 +24,7 @@ def replace(v: int, x: str, y: str) -> int:
 
 
 def to_oct(v: int) -> int:
-    return int(oct(v)[2:])
+    return int(f"{v:o}")
 
 
 def bksp(v: int) -> int:

@@ -1,8 +1,7 @@
 import math
 from collections import deque
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from typing import Callable
 
 from aoc import main
 from aoc.parse import all_numbers, first_number, paras

@@ -29,7 +29,7 @@ def spin_cycle(s: str, goal=1_000_000_000) -> int:
     for i in range(1, goal):
         for _ in range(4):
             map = tilt(map)
-            map = [list(line) for line in zip(*reversed(map))]
+            map = [list(line) for line in zip(*reversed(map), strict=True)]
         hash = "".join("".join(line) for line in map)
         if hash in seen and (goal - i) % (i - seen[hash]) == 0:
             break

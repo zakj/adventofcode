@@ -140,7 +140,7 @@ def presses_to_low_rx(s: str) -> int:
     modules = parse(s)
     G = Modules(modules)
     paths = (reversed(shortest_path(G, start, "rx")) for start in G["broadcaster"])
-    search = next(items for items in zip(*paths) if len(set(items)) > 1)
+    search = next(items for items in zip(*paths, strict=False) if len(set(items)) > 1)
 
     return lcm(*find_cycles_in(modules, search).values())
 

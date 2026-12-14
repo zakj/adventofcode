@@ -27,7 +27,7 @@ class Gate:
     op: Op
     b: str
     value: bool | None = None
-    deps: set["Gate"] = field(default_factory=set)
+    deps: set[Gate] = field(default_factory=set)
 
     def __hash__(self) -> int:
         return hash(self.out)
@@ -51,7 +51,7 @@ def parse(s: str) -> dict[str, Gate]:
     return gates
 
 
-def resolve(gates: dict[str, "Gate"], name: str) -> bool:
+def resolve(gates: dict[str, Gate], name: str) -> bool:
     gate = gates[name]
     if gate.value is None:
         assert gate.a and gate.b and gate.op

@@ -20,7 +20,7 @@ def parse(line: str) -> Game:
     colors = color_re.findall(line)
     id = int(nums.pop(0))
     most = {"red": 0, "green": 0, "blue": 0}
-    for num, color in zip(nums, colors):
+    for num, color in zip(nums, colors, strict=True):
         most[color] = max(most[color], num)
     return Game(id, most)
 

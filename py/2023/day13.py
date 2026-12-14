@@ -9,7 +9,7 @@ def find_mirror(lines: Sequence[str], smudges: int) -> int:
     for i in range(1, len(lines[0])):
         diffs = 0
         for line in lines:
-            diffs += sum(1 for a, b in zip(line[i - 1 :: -1], line[i:]) if a != b)
+            diffs += sum(1 for a, b in zip(line[i - 1 :: -1], line[i:], strict=False) if a != b)
             if diffs > smudges:
                 break
         if diffs == smudges:

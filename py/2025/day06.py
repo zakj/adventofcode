@@ -1,7 +1,7 @@
+from collections.abc import Callable
 from functools import partial
 from itertools import pairwise
 from math import prod
-from typing import Callable
 
 from aoc import main
 
@@ -19,7 +19,7 @@ def parse_problems(input: str) -> list[Problem]:
 
 
 def transpose_columns(nums: list[str]) -> list[str]:
-    return ["".join(n) for n in zip(*(reversed(n) for n in nums))]
+    return ["".join(n) for n in zip(*(reversed(n) for n in nums), strict=True)]
 
 
 def cephalopod_math(input: str, mapper: Callable[[list[str]], list[str]] | None = None) -> int:

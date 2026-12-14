@@ -5,10 +5,10 @@ authors = [{ name = "Zak Johnson", email = "me@zakj.net" }]
 requires-python = ">=3.14,<3.15"
 license = { text = "MIT" }
 
-dependencies = ["aoc", "aocli", "mypy>=1.7.0", "ruff>=0.1.13"]
+dependencies = ["aoc", "aocli", "mypy>=1.7.0"]
 
 [dependency-groups]
-dev = ["pytest>=9.0.2", "pytest-cov>=7.0.0", "pytest-watcher>=0.4.3"]
+dev = ["pytest>=9.0.2", "pytest-cov>=7.0.0", "pytest-watcher>=0.4.3", "ruff>=0.17.7"]
 
 [tool.uv.sources]
 aocli = { workspace = true }

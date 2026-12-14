@@ -1,6 +1,6 @@
 from collections import Counter
+from collections.abc import Callable
 from enum import IntEnum, auto
-from typing import Callable
 
 from aoc import main
 

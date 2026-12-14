@@ -1,10 +1,10 @@
 import functools
 import re
-from typing import Callable, TypeVar, overload
+from collections.abc import Callable
+from typing import overload
 
 unsigned_num_re = re.compile(r"\d+")
 num_re = re.compile(r"[-+]?\d+")
-T = TypeVar("T")
 
 
 def line_parser[T](fn: Callable[[str], T]) -> Callable[[str], list[T]]:
@@ -27,7 +27,7 @@ def first_number(s: str, unsigned=False) -> int:
 
 
 @overload
-def paras(s: str, mapper: Callable[[str], T]) -> list[list[T]]: ...
+def paras[T](s: str, mapper: Callable[[str], T]) -> list[list[T]]: ...
 
 
 @overload
@@ -35,7 +35,7 @@ def paras(s: str) -> list[list[str]]: ...
 
 
 # TODO: This feels like excessive fighting with the type system...
-def paras(s: str, mapper: Callable[[str], T] | None = None) -> list[list[T]] | list[list[str]]:
+def paras[T](s: str, mapper: Callable[[str], T] | None = None) -> list[list[T]] | list[list[str]]:
     """Split a (multi-line) input string into a list of paragraphs.
 
     Each paragraph is a list of (single-line) strings, or the result of running

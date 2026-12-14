@@ -18,7 +18,7 @@ def total_distance(s: str) -> int:
     left, right = parse(s)
     left.sort()
     right.sort()
-    return sum(abs(a - b) for a, b in zip(left, right))
+    return sum(abs(a - b) for a, b in zip(left, right, strict=True))
 
 
 def similarity_score(s: str) -> int:

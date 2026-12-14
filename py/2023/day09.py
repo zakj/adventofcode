@@ -7,7 +7,7 @@ from aoc.parse import all_numbers
 History = list[list[int]]
 
 
-def histories(s: str) -> Generator[History, None, None]:
+def histories(s: str) -> Generator[History]:
     for line in s.splitlines():
         history = [all_numbers(line)]
         while any(n != 0 for n in history[-1]):

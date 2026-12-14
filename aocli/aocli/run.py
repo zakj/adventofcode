@@ -14,7 +14,7 @@ from websockets import ConnectionClosedError
 
 from . import BASE_DIR, RUNNERS
 from .data import Input, load_data
-from .ui import BaseUI, Day, MultiYear, Year
+from .ui import BaseUI, Day, MultiYear
 from .websocket import Message, WebsocketThread
 
 
@@ -95,7 +95,7 @@ class Runner:
                                 input = load_data(path)[-1]
                                 self.process_input(input, year_ui, send, messages)
                                 send(json.dumps({"done": True}))
-        except (ConnectionClosedError, KeyboardInterrupt):
+        except ConnectionClosedError, KeyboardInterrupt:
             pass
         except HTTPError as err:
             print("*** unable to fetch data:", err)

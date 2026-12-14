@@ -10,7 +10,7 @@ EMITTER = (500, 0)
 
 @line_parser
 def parse(line: str):
-    points = [(a, b) for a, b in batched(all_numbers(line), 2)]
+    points = [(a, b) for a, b in batched(all_numbers(line), 2, strict=True)]
     return {p for a, b in sliding_window(points, 2) for p in line_between(a, b)}
 
 

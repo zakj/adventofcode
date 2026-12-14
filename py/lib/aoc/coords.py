@@ -128,7 +128,7 @@ def area(a: Point, b: Point) -> int:
 def find_bounds(points: Iterable[Point]) -> Rect:
     if not points:
         raise ValueError
-    xs, ys = zip(*points)
+    xs, ys = zip(*points, strict=True)
     minx, maxx = min(xs), max(xs)
     miny, maxy = min(ys), max(ys)
     return (minx, miny), (maxx, maxy)

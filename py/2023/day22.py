@@ -10,7 +10,7 @@ Tree = dict["Brick", set["Brick"]]
 
 class Brick:
     def __init__(self, a: Point3, b: Point3) -> None:
-        assert all(a <= b for a, b in zip(a, b))
+        assert all(a <= b for a, b in zip(a, b, strict=True))
         self.a = Point3(a)
         self.b = Point3(b)
 

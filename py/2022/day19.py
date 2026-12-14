@@ -13,7 +13,7 @@ class Resource:
     clay: int
     ore: int
 
-    def __add__(self, other: "Resource") -> "Resource":
+    def __add__(self, other: Resource) -> Resource:
         return Resource(
             self.geode + other.geode,
             self.obsidian + other.obsidian,
@@ -21,7 +21,7 @@ class Resource:
             self.ore + other.ore,
         )
 
-    def __sub__(self, other: "Resource") -> "Resource":
+    def __sub__(self, other: Resource) -> Resource:
         return Resource(
             self.geode - other.geode,
             self.obsidian - other.obsidian,
@@ -29,7 +29,7 @@ class Resource:
             self.ore - other.ore,
         )
 
-    def all_lte(self, other: "Resource") -> bool:
+    def all_lte(self, other: Resource) -> bool:
         return (
             self.geode <= other.geode
             and self.obsidian <= other.obsidian
@@ -37,7 +37,7 @@ class Resource:
             and self.ore <= other.ore
         )
 
-    def multiply(self, n: int) -> "Resource":
+    def multiply(self, n: int) -> Resource:
         return Resource(self.geode * n, self.obsidian * n, self.clay * n, self.ore * n)
 
 
