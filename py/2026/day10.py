@@ -2,9 +2,9 @@ from functools import cache
 from math import prod
 
 from aoc import main
-from aoc.coords import Dir, Grid, Point, addp
 from aoc.graph import Goal, shortest_path_length
 from aoc.parse import paras
+from aoc.plane import Grid, Point
 
 Edges = dict[Point, set[Point]]
 State = tuple[Point, ...]
@@ -14,9 +14,13 @@ def parse(s: str):
     return [Grid("\n".join(para)) for para in paras(s)]
 
 
+def find_walkable(grid: Grid) -> set[Point]:
+    return {p for p, c in grid.items() if c in ".@S"}
+
+
 def build_edges(grid: Grid) -> Edges:
-    walkable = set(grid.findall(".") + grid.findall("@") + grid.findall("S"))
-    return {p: {n for n in Dir.neighbors(p) if n in walkable} for p in walkable}
+    walkable = find_walkable(grid)
+    return {p: {n for n in grid.neighbors(p) if n in walkable} for p in walkable}
 
 
 def independent_robots(grid: Grid) -> int:
@@ -26,11 +30,12 @@ def independent_robots(grid: Grid) -> int:
 
 
 class SyncedMaze:
-    def __init__(self, edges: Edges):
-        self.moves = [{p: addp(p, d) if addp(p, d) in edges[p] else p for p in edges} for d in Dir]
+    def __init__(self, grid: Grid):
+        walkable = find_walkable(grid)
+        self.moves = [{p: p + d if p + d in walkable else p for p in walkable} for d in grid.dirs]
 
     def __getitem__(self, state: State) -> set[State]:
-        return {tuple(m[p] for p in state) for m in self.moves}
+        return {tuple(map(m.__getitem__, state)) for m in self.moves}
 
 
 def synced_robots(grid: Grid) -> int:
@@ -43,11 +48,14 @@ def synced_robots(grid: Grid) -> int:
 
     @cache
     def heuristic(state: State) -> int:
-        return max(dist[p] for p in state)
+        return max(map(dist.__getitem__, state))
 
     goal = Goal(lambda state: heuristic(state) == 0)
     cost = shortest_path_length(
-        SyncedMaze(edges), robots, goal, weight=lambda u, v: 1 + heuristic(v) - heuristic(u)
+        SyncedMaze(grid),
+        robots,
+        goal,
+        weight=lambda u, v: 1 + heuristic(v) - heuristic(u),
     )
     return cost + heuristic(robots)
 
@@ -56,5 +64,4 @@ if __name__ == "__main__":
     main(
         lambda s: prod(independent_robots(g) for g in parse(s)),
         lambda s: prod(synced_robots(g) for g in parse(s)),
-        # profile=1,
     )
