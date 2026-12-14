@@ -144,7 +144,7 @@ class Runner:
             elif "error" in msg:
                 ui.error()
             elif "status" in msg:
-                ui.status(msg["status"])
+                ui.status(str(msg["status"]))
             elif "answer" in msg and "duration" in msg:
                 expected = next(answers, None)
                 ui.complete(msg["answer"], expected, msg["duration"])

@@ -44,7 +44,7 @@ class Present:
         return uniq
 
 
-type Region = tuple[tuple[int, int], tuple[int]]
+type Region = tuple[tuple[int, int], tuple[int, ...]]
 
 
 def parse(input: str) -> tuple[list[Present], list[Region]]:
@@ -55,7 +55,8 @@ def parse(input: str) -> tuple[list[Present], list[Region]]:
     regions = []
     for line in regions_str:
         dim_str, *counts_str = re.split(r":? ", line)
-        dim = tuple(int(d) for d in dim_str.split("x"))
+        w, h = dim_str.split("x")
+        dim = int(w), int(h)
         counts = tuple(int(c) for c in counts_str)
         regions.append((dim, counts))
     return presents, regions
@@ -66,7 +67,7 @@ def attempt_fit(region: Region, presents: list[Present]) -> int:
     @cache
     def fits(
         grid: tuple[str, ...],
-        needed: tuple[int],
+        needed: tuple[int, ...],
         present_index: int | None = None,
         x: int | None = None,
         y: int | None = None,

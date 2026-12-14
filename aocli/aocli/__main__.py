@@ -59,7 +59,7 @@ def main():
         patterns = [f"*{ext}" for ext in RUNNERS]
         handler = Handler(runner=runner, patterns=patterns)
         observer = Observer()
-        observer.schedule(handler, path, recursive=True)
+        observer.schedule(handler, str(path), recursive=True)
         observer.start()
         try:
             websocket_thread.join()

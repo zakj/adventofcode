@@ -4,7 +4,7 @@ from aoc.coords import Dir8, Grid, Point, Vector, addp
 
 class StringGrid(Grid[str]):
     def substr(self, start: Point, dir: Vector, length: int) -> str:
-        rv = []
+        rv: list[str] = []
         cur = start
         while len(rv) < length:
             rv.append(self.get(cur, ""))

@@ -18,7 +18,7 @@ def parse(line: str) -> tuple[str, int | str]:
     return name, (int(expr) if expr.isdigit() else expr)
 
 
-def yell(name: str, monkeys: dict[str, int | str]) -> int:
+def yell(name: str, monkeys: dict[str, int | str]) -> float:
     val = monkeys[name]
     if isinstance(val, int):
         return val

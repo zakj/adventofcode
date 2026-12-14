@@ -54,7 +54,7 @@ def parse(s: str) -> dict[str, Gate]:
 def resolve(gates: dict[str, Gate], name: str) -> bool:
     gate = gates[name]
     if gate.value is None:
-        assert gate.a and gate.b and gate.op
+        assert gate.a and gate.b
         a = resolve(gates, gate.a)
         b = resolve(gates, gate.b)
         gate.value = ops[gate.op](a, b)

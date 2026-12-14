@@ -267,7 +267,7 @@ class TestRange:
         r1 = Range(10, 20)
         r2 = Range(25, 30)
         with pytest.raises(ValueError, match="ranges must overlap or be adjacent"):
-            r1 | r2  # pyright: ignore[reportUnusedExpression]
+            r1 | r2
 
     def test_union_empty_list(self):
         result = Range.union()

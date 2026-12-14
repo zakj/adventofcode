@@ -1,4 +1,5 @@
 from collections import defaultdict
+from collections.abc import Hashable
 from dataclasses import dataclass
 from itertools import combinations
 
@@ -34,7 +35,7 @@ def center(grid: Grid) -> dict[Vector, Point]:
     }
 
 
-def measure_exits[T](
+def measure_exits[T: Hashable](
     edges: Edges[T], exits: dict[Vector, T], weight: WeightFn[T] | None = None
 ) -> Costs:
     costs = {}

@@ -5,7 +5,7 @@ from aoc.parse import all_numbers
 
 
 @lru_cache(maxsize=512)
-def _arrangements(record: str, i: int, groupings: tuple[int], groupi: int) -> int:
+def _arrangements(record: str, i: int, groupings: tuple[int, ...], groupi: int) -> int:
     """
     record: the full template line
     i: our current index into the record

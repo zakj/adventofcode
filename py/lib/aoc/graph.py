@@ -3,7 +3,7 @@ from collections import defaultdict, deque
 from collections.abc import Callable, Hashable, Iterator
 from heapq import heappop, heappush
 from itertools import product
-from typing import Protocol, overload
+from typing import Protocol, cast, overload
 
 type WeightFn[T] = Callable[[T, T], int]
 
@@ -44,22 +44,23 @@ class Goal[T]:
         self.check = check
 
     def __eq__(self, other: object, /) -> bool:
-        return self.check(other)  # type: ignore
+        # A Goal is only ever compared against nodes of type T.
+        return self.check(cast(T, other))
 
 
 @overload
-def shortest_path_length[T](
+def shortest_path_length[T: Hashable](
     G: Edges[T], source: T, target: Comparable, weight: WeightFn[T] | None = None
 ) -> int: ...
 
 
 @overload
-def shortest_path_length[T](
+def shortest_path_length[T: Hashable](
     G: Edges[T], source: T, target: None = None, weight: WeightFn[T] | None = None
 ) -> dict[T, int]: ...
 
 
-def shortest_path_length[T](
+def shortest_path_length[T: Hashable](
     G: Edges[T],
     source: T,
     target: Comparable | None = None,
@@ -75,7 +76,7 @@ def shortest_path_length[T](
         return distance
 
 
-def shortest_path[T](
+def shortest_path[T: Hashable](
     G: Edges[T],
     source: T,
     target: Comparable,
@@ -95,7 +96,7 @@ def shortest_path[T](
     return path[::-1]
 
 
-def all_shortest_paths[T](
+def all_shortest_paths[T: Hashable](
     G: Edges[T],
     source: T,
     target: Comparable,
@@ -119,7 +120,7 @@ def all_shortest_paths[T](
 
 
 # https://en.wikipedia.org/wiki/Floyd-Warshall_algorithm
-def all_shortest_path_lengths[T](G: IterableEdges[T]) -> dict[tuple[T, T], int]:
+def all_shortest_path_lengths[T: Hashable](G: IterableEdges[T]) -> dict[tuple[T, T], int]:
     distance = defaultdict[tuple[T, T], int](lambda: sys.maxsize)
     for src in G:
         distance[src, src] = 0
@@ -131,7 +132,7 @@ def all_shortest_path_lengths[T](G: IterableEdges[T]) -> dict[tuple[T, T], int]:
 
 
 @overload
-def _bfs[T](
+def _bfs[T: Hashable](
     G: Edges[T],
     source: T,
     target: None,
@@ -142,7 +143,7 @@ def _bfs[T](
 
 
 @overload
-def _bfs[T](
+def _bfs[T: Hashable](
     G: Edges[T],
     source: T,
     target: Comparable,
@@ -152,7 +153,7 @@ def _bfs[T](
 ) -> tuple[T, dict[T, int], dict[T, list[T]]]: ...
 
 
-def _bfs[T](
+def _bfs[T: Hashable](
     G: Edges[T],
     source: T,
     target: Comparable | None,
@@ -189,7 +190,7 @@ def _bfs[T](
 
 
 @overload
-def _dijkstra[T](
+def _dijkstra[T: Hashable](
     G: Edges[T],
     source: T,
     target: None,
@@ -201,7 +202,7 @@ def _dijkstra[T](
 
 
 @overload
-def _dijkstra[T](
+def _dijkstra[T: Hashable](
     G: Edges[T],
     source: T,
     target: Comparable,
@@ -212,7 +213,7 @@ def _dijkstra[T](
 ) -> tuple[T, dict[T, int], dict[T, list[T]]]: ...
 
 
-def _dijkstra[T](
+def _dijkstra[T: Hashable](
     G: Edges[T],
     source: T,
     target: Comparable | None,

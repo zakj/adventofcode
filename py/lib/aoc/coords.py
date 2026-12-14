@@ -1,7 +1,7 @@
 import math
 from collections.abc import Callable, Iterable, Iterator
 from functools import cache
-from typing import ClassVar
+from typing import ClassVar, overload
 
 from aoc.util import IterableClass
 
@@ -56,18 +56,19 @@ class Dir8(metaclass=IterableClass[Vector]):
         return [(x + dx, y + dy) for dx, dy in cls]
 
 
-class Grid[T]:
+class Grid[T = str]:
     height: int
     width: int
 
-    def __init__(self, s: str, mapfn: Callable[[str], T] = str) -> None:
+    def __init__(self, s: str, mapfn: Callable[[str], T] | None = None) -> None:
         lines = s.splitlines()
-        self.data = {(x, y): mapfn(c) for y, line in enumerate(lines) for x, c in enumerate(line)}
+        f = mapfn or (lambda c: c)
+        self.data = {(x, y): f(c) for y, line in enumerate(lines) for x, c in enumerate(line)}
         self.height = len(lines)
         self.width = len(lines[0])
 
     def __repr__(self) -> str:
-        items = "".join(str(c) for c in sorted(set(self.data.values())))  # type: ignore
+        items = "".join(sorted(set(map(str, self.data.values()))))
         return f'Grid(width={self.width}, height={self.height}, items="{items}")'
 
     def __contains__(self, item: Point) -> bool:
@@ -85,6 +86,10 @@ class Grid[T]:
     def findall(self, value: T) -> list[Point]:
         return [k for k, v in self.data.items() if v == value]
 
+    @overload
+    def get(self, item: Point) -> T | None: ...
+    @overload
+    def get(self, item: Point, default: T) -> T: ...
     def get(self, item: Point, default: T | None = None) -> T | None:
         return self.data.get(item, default)
 
@@ -126,9 +131,7 @@ def area(a: Point, b: Point) -> int:
 
 
 def find_bounds(points: Iterable[Point]) -> Rect:
-    if not points:
-        raise ValueError
-    xs, ys = zip(*points, strict=True)
+    xs, ys = zip(*points, strict=True)  # ValueError if empty
     minx, maxx = min(xs), max(xs)
     miny, maxy = min(ys), max(ys)
     return (minx, miny), (maxx, maxy)

@@ -5,7 +5,8 @@ from aoc.parse import all_numbers, line_parser
 
 @line_parser
 def parse(line: str):
-    return Point3(all_numbers(line))
+    x, y, z = all_numbers(line)
+    return x, y, z
 
 
 def neighbors(p: Point3) -> set[Point3]:
