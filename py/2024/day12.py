@@ -1,17 +1,12 @@
 from aoc import main
-from aoc.coords import Dir, Dir8, Grid, Point, addp
 from aoc.graph import IterableEdges, shortest_path_length
+from aoc.plane import Grid, Point
 
 
-class Farm:
-    def __init__(self, s: str):
-        self.grid = Grid(s)
-
-    def __iter__(self):
-        return iter(self.grid.data)
-
-    def __getitem__(self, point: Point) -> set[Point]:
-        return {n for n in Dir.neighbors(point) if self.grid[point] == self.grid.get(n)}
+def parse(s: str) -> tuple[Grid, IterableEdges[Point]]:
+    grid = Grid(s)
+    edges = {p: {n for n in grid.neighbors(p) if c == grid.get(n)} for p, c in grid.items()}
+    return grid, edges
 
 
 def find_regions(G: IterableEdges[Point]) -> list[set[Point]]:
@@ -27,41 +22,35 @@ def find_regions(G: IterableEdges[Point]) -> list[set[Point]]:
 
 
 def price_by_perimeter(s: str) -> int:
-    G = Farm(s)
-    regions = find_regions(G)
+    _, edges = parse(s)
+    regions = find_regions(edges)
 
     total = 0
     for region in regions:
         area = len(region)
-        perimeter = sum(4 - len(set(G[p])) for p in region)
+        perimeter = sum(4 - len(edges[p]) for p in region)
         total += area * perimeter
     return total
 
 
 def price_by_sides(s: str) -> int:
-    G = Farm(s)
-    regions = find_regions(G)
+    grid, edges = parse(s)
+    regions = find_regions(edges)
 
     total = 0
     for region in regions:
         area = len(region)
-        sides = count_corners(region)
+        sides = count_corners(grid, region)
         total += area * sides
     return total
 
 
-def count_corners(region: set[Point]) -> int:
-    defs = [
-        (Dir.N, Dir.E, Dir8.NE),
-        (Dir.E, Dir.S, Dir8.SE),
-        (Dir.S, Dir.W, Dir8.SW),
-        (Dir.W, Dir.N, Dir8.NW),
-    ]
-
+def count_corners(grid: Grid, region: set[Point]) -> int:
     corners = 0
     for p in region:
-        for a, b, diag in defs:
-            a, b, diag = addp(p, a), addp(p, b), addp(p, diag)
+        for d in grid.dirs:
+            r = grid.turn_right(d)
+            a, b, diag = p + d, p + r, p + r + d
             if (a not in region and b not in region) or (
                 a in region and b in region and diag not in region
             ):

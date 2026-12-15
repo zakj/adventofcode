@@ -1,12 +1,12 @@
 from itertools import combinations, permutations
 
 from aoc import main
-from aoc.coords import Grid, addp, subp
+from aoc.plane import Grid
 
 
 def parse(s: str) -> tuple[Grid, set[str]]:
     grid = Grid(s)
-    antennas = set(grid.data.values()) - {"."}
+    antennas = set(grid.values()) - {"."}
     return grid, antennas
 
 
@@ -16,8 +16,8 @@ def count_antinodes(s: str) -> int:
     for c in antennas:
         points = grid.findall(c)
         for a, b in combinations(points, 2):
-            delta = subp(a, b)
-            candidates = [addp(a, delta), subp(b, delta)]
+            delta = a - b
+            candidates = [a + delta, b - delta]
             antinodes |= {p for p in candidates if p in grid}
     return len(antinodes)
 
@@ -28,12 +28,12 @@ def count_any_antinodes(s: str) -> int:
     for c in antennas:
         points = grid.findall(c)
         for a, b in permutations(points, 2):
-            delta = subp(a, b)
+            delta = a - b
             candidates = set()
             cur = a
             while cur in grid:
                 candidates.add(cur)
-                cur = addp(cur, delta)
+                cur += delta
             antinodes |= candidates
     return len(antinodes)
 

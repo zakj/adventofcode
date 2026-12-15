@@ -2,19 +2,19 @@ from bisect import bisect_left
 from collections.abc import Iterable
 
 from aoc import main
-from aoc.coords import Dir, Point
 from aoc.graph import shortest_path_length
 from aoc.parse import all_numbers, line_parser
+from aoc.plane import XY, Dir
 
 
 @line_parser
-def parse(line: str) -> Point:
+def parse(line: str) -> XY:
     x, y = all_numbers(line)
     return x, y
 
 
 class Memory:
-    def __init__(self, size, boxes: Iterable[Point]):
+    def __init__(self, size, boxes: Iterable[XY]):
         self.size = size
         self.boxes = set(boxes)
 
@@ -24,7 +24,7 @@ class Memory:
                 return 0 <= x < self.size and 0 <= y < self.size
         return False
 
-    def __getitem__(self, node: Point) -> set[Point]:
+    def __getitem__(self, node: XY) -> set[XY]:
         return {n for n in Dir.neighbors(node) if n in self and n not in self.boxes}
 
 

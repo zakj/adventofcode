@@ -4,10 +4,10 @@ from math import prod
 from statistics import variance
 
 from aoc import main
-from aoc.coords import Point, Vector, addp
 from aoc.parse import all_numbers, line_parser
+from aoc.plane import XY
 
-Robot = tuple[Point, Vector]
+Robot = tuple[XY, XY]
 
 
 @line_parser
@@ -16,8 +16,8 @@ def parse(line: str) -> Robot:
     return (px, py), (vx, vy)
 
 
-def positions_at(robots: list[Robot], width: int, height: int, seconds=1) -> list[Point]:
-    pos = [addp(p, (dx * seconds, dy * seconds)) for p, (dx, dy) in robots]
+def positions_at(robots: list[Robot], width: int, height: int, seconds=1) -> list[XY]:
+    pos = [(x + dx * seconds, y + dy * seconds) for (x, y), (dx, dy) in robots]
     return [(x % width, y % height) for x, y in pos]
 
 

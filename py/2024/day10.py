@@ -1,6 +1,6 @@
 from aoc import main
-from aoc.coords import Dir, Grid, Point
 from aoc.graph import Edges, shortest_path_length
+from aoc.plane import Grid, Point
 
 
 class Map:
@@ -10,7 +10,7 @@ class Map:
         self.trailends = set(self.grid.findall(9))
 
     def __getitem__(self, p: Point) -> set[Point]:
-        return {n for n in Dir.neighbors(p) if self.grid[p] + 1 == self.grid.get(n)}
+        return {n for n in self.grid.neighbors(p) if self.grid[p] + 1 == self.grid.get(n)}
 
 
 def trail_score(s: str) -> int:

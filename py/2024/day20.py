@@ -1,37 +1,27 @@
 from aoc import main, progress
-from aoc.coords import Dir, Grid, Point, mdist
 from aoc.graph import shortest_path_length
-
-
-class Racetrack:
-    def __init__(self, s: str):
-        self.grid = Grid(s)
-        self.start = self.grid.find("S")
-        self.end = self.grid.find("E")
-        self.track = set(self.grid.findall(".")) | {self.start, self.end}
-
-    def __getitem__(self, node: Point) -> set[Point]:
-        return {n for n in Dir.neighbors(node) if n in self.track}
-
-
-def cheat_neighbors(p: Point, max: int) -> set[Point]:
-    x, y = p
-    return {
-        (x + dx, y + dy)
-        for dy in range(-max, max + 1)
-        for dx in range(-(max - abs(dy)), (max - abs(dy)) + 1)
-    }
+from aoc.plane import Grid
 
 
 def count_cheats(s: str, target_savings: int, cheat_distance: int) -> int:
-    G = Racetrack(s)
-    distance = shortest_path_length(G, G.end)
+    G = Grid(s, drop="#")
+    edges = {p: {n for n in G.neighbors(p) if n in G} for p in G}
+    distance = shortest_path_length(edges, G.find("E"))
+
+    rx = min(cheat_distance, G.width)
+    cheat_offsets = {
+        (G.offset(dx, dy), abs(dx) + abs(dy))
+        for dx in range(-rx, rx + 1)
+        for dy in range(-(cheat_distance - abs(dx)), cheat_distance - abs(dx) + 1)
+    }
+
     cheats = 0
     for cur, dcur in progress(distance.items()):
-        for n in cheat_neighbors(cur, cheat_distance) & G.track:
-            dn = distance[n]
-            if dcur > dn and dcur - dn - mdist(cur, n) >= target_savings:
+        for v, dist in cheat_offsets:
+            dn = distance.get(cur + v)
+            if dn is not None and dcur - dn - dist >= target_savings:
                 cheats += 1
+
     return cheats
 
 

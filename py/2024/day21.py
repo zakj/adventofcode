@@ -2,46 +2,33 @@ from functools import cache
 from itertools import pairwise
 
 from aoc import main
-from aoc.coords import Dir, Grid, Point, subp
 from aoc.graph import all_shortest_paths
+from aoc.plane import Grid, Point
 
-NUMERIC = Grid("""
+NUMERIC = """
 789
 456
 123
  0A
-""")
+"""
 
-DIRECTIONAL = Grid("""
+DIRECTIONAL = """
  ^A
 <v>
-""")
+"""
 
 
 class Keypad:
-    cur: Point
-
-    def __init__(self, grid: Grid):
-        self.grid = grid
+    def __init__(self, layout: str):
+        self.grid = grid = Grid(layout, drop=" ")
         self.cur = grid.find("A")
+        self.dir_keys = {grid.N: "^", grid.E: ">", grid.S: "v", grid.W: "<"}
 
     def __getitem__(self, p: Point) -> set[Point]:
-        return {n for n in Dir.neighbors(p) if self.grid.get(n, " ") != " "}
+        return {n for n in self.grid.neighbors(p) if n in self.grid}
 
-
-dir_to_key = {
-    (0, -1): "^",
-    (1, 0): ">",
-    (0, 1): "v",
-    (-1, 0): "<",
-}
-
-
-def path_to_key(path: list[Point]) -> str:
-    keys = []
-    for a, b in pairwise(path):
-        keys.append(dir_to_key[subp(b, a)])
-    return "".join(keys) + "A"
+    def path_to_key(self, path: list[Point]) -> str:
+        return "".join([self.dir_keys[b - a] for a, b in pairwise(path)]) + "A"
 
 
 @cache
@@ -50,7 +37,7 @@ def rr(nbots: int, keys: str, is_first=False) -> int:
     total = 0
     for c in keys:
         end = bot.grid.find(c)
-        paths = [path_to_key(p) for p in all_shortest_paths(bot, bot.cur, end)]
+        paths = [bot.path_to_key(p) for p in all_shortest_paths(bot, bot.cur, end)]
         if nbots == 0:
             total += len(paths[0])
         else:

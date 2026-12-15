@@ -2,7 +2,7 @@ from bisect import bisect, insort
 from collections import defaultdict
 
 from aoc import main
-from aoc.coords import Dir, Grid, Point, Vector, addp, subp, turn_right
+from aoc.plane import Grid, Point, Vector
 
 State = tuple[Point, Vector]
 Visits = dict[Point, list[Vector]]
@@ -15,7 +15,7 @@ class FoundLoop(Exception):
 
 def parse(s: str) -> tuple[Grid[str], State]:
     grid = Grid(s)
-    return grid, (grid.find("^"), Dir.N)
+    return grid, (grid.find("^"), grid.N)
 
 
 def walk(grid: Grid, start: State) -> Visits:
@@ -25,10 +25,10 @@ def walk(grid: Grid, start: State) -> Visits:
         if dir in visits[cur]:
             raise FoundLoop
         visits[cur].append(dir)
-        cur = addp(cur, dir)
+        cur += dir
         while grid.get(cur) == "#":
-            cur = subp(cur, dir)
-            dir = turn_right(dir)
+            cur -= dir
+            dir = grid.turn_right(dir)
     return visits
 
 
@@ -42,7 +42,8 @@ def count_looping_obstacles(s: str) -> int:
     grid, start = parse(s)
     obs_by_x = defaultdict[int, list[int]](list)
     obs_by_y = defaultdict[int, list[int]](list)
-    for x, y in grid.findall("#"):
+    for p in grid.findall("#"):
+        x, y = grid.xy(p)
         obs_by_x[x].append(y)
         obs_by_y[y].append(x)
 
@@ -51,12 +52,13 @@ def count_looping_obstacles(s: str) -> int:
     # from the original start.
     visits = walk(grid, start)
     count = 0
-    for x, y in set(visits.keys()) - {start[0]}:
+    for p in set(visits.keys()) - {start[0]}:
+        x, y = grid.xy(p)
         insort(obs_by_x[x], y)
         insort(obs_by_y[y], x)
-        dir = visits[x, y][0]
-        start = subp((x, y), dir)
-        if has_loop(grid, (start, turn_right(dir)), obs_by_x, obs_by_y):
+        dir = visits[p][0]
+        start = p - dir
+        if has_loop(grid, (start, grid.turn_right(dir)), obs_by_x, obs_by_y):
             count += 1
         obs_by_x[x].remove(y)
         obs_by_y[y].remove(x)
@@ -67,22 +69,23 @@ def count_looping_obstacles(s: str) -> int:
 # the next obstacle in the current direction and hop to it.
 def has_loop(grid: Grid, start: State, obs_by_x: Obstacles, obs_by_y: Obstacles) -> bool:
     visits: Visits = defaultdict(list)
-    (x, y), dir = start
-    while (x, y) in grid:
-        if dir in visits[x, y]:
+    p, dir = start
+    while p in grid:
+        if dir in visits[p]:
             return True
-        visits[x, y].append(dir)
+        visits[p].append(dir)
 
-        horizontal = dir in {Dir.E, Dir.W}
+        x, y = grid.xy(p)
+        horizontal = dir in {grid.E, grid.W}
         obstacles = obs_by_y[y] if horizontal else obs_by_x[x]
         value = x if horizontal else y
-        idx = bisect(obstacles, value) - (1 if dir in {Dir.W, Dir.N} else 0)
+        idx = bisect(obstacles, value) - (1 if dir in {grid.W, grid.N} else 0)
         if not 0 <= idx < len(obstacles):
             break
         obs = (obstacles[idx], y) if horizontal else (x, obstacles[idx])
 
-        x, y = subp(obs, dir)
-        dir = turn_right(dir)
+        p = grid.p(*obs) - dir
+        dir = grid.turn_right(dir)
     return False
 
 

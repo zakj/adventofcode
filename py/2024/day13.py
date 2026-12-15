@@ -1,11 +1,11 @@
 from math import gcd
 
 from aoc import main
-from aoc.coords import Point, addp
 from aoc.parse import all_numbers, paras
+from aoc.plane import XY, addp
 
 
-def parse(s: str) -> list[tuple[Point, Point, Point]]:
+def parse(s: str) -> list[tuple[XY, XY, XY]]:
     machines = []
     for machine in paras(s):
         ax, ay = all_numbers(machine[0])
@@ -15,7 +15,7 @@ def parse(s: str) -> list[tuple[Point, Point, Point]]:
     return machines
 
 
-def fewest_tokens(a: Point, b: Point, goal: Point, conversion_error=0) -> int:
+def fewest_tokens(a: XY, b: XY, goal: XY, conversion_error=0) -> int:
     goal = addp(goal, (conversion_error, conversion_error))
     (ax, ay), (bx, by), (goalx, goaly) = a, b, goal
     factor = gcd(ax, ay)

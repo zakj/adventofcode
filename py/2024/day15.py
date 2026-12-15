@@ -1,5 +1,5 @@
 from aoc import main
-from aoc.coords import Dir, Grid, Point, Vector, addp
+from aoc.plane import Grid, Point, Vector
 
 
 def parse(s: str, cmap: dict[str, str] | None = None) -> tuple[Grid, list[Vector], Point]:
@@ -7,7 +7,7 @@ def parse(s: str, cmap: dict[str, str] | None = None) -> tuple[Grid, list[Vector
     if cmap is not None:
         map = "".join([cmap.get(c, c) for c in map])
     grid = Grid(map)
-    return grid, [Dir.parse(c) for c in moves.replace("\n", "")], grid.find("@")
+    return grid, [grid.parse_dir(c) for c in moves.replace("\n", "")], grid.find("@")
 
 
 def gps_coordinates(s: str) -> int:
@@ -15,7 +15,7 @@ def gps_coordinates(s: str) -> int:
     grid[robot] = "."
 
     for dir in moves:
-        to = addp(robot, dir)
+        to = robot + dir
         if grid[to] == "#":
             continue
         if grid[to] != "O":
@@ -25,7 +25,7 @@ def gps_coordinates(s: str) -> int:
         # something to push
         check = to
         while grid[check] == "O":
-            check = addp(check, dir)
+            check += dir
         if grid[check] == "#":
             continue
 
@@ -33,7 +33,7 @@ def gps_coordinates(s: str) -> int:
         grid[to] = "."
         grid[check] = "O"
 
-    return sum(x + y * 100 for x, y in grid.findall("O"))
+    return sum(x + y * 100 for x, y in map(grid.xy, grid.findall("O")))
 
 
 wide_map = {
@@ -49,8 +49,8 @@ class Blocked(Exception):
 
 
 def boxes_pushed_by(grid: Grid, box: Point, dir: Vector) -> set[Point]:
-    pushing = {box, addp(box, Dir.E if grid[box] == "[" else Dir.W)}
-    destination = {addp(p, dir) for p in pushing} - pushing
+    pushing = {box, box + (grid.E if grid[box] == "[" else grid.W)}
+    destination = {p + dir for p in pushing} - pushing
     for p in destination:
         if grid[p] == "#":
             raise Blocked
@@ -64,7 +64,7 @@ def wide_gps_coordinates(s: str) -> int:
     grid, boxes, robot = parse(s, wide_map)
     grid[robot] = "."
     for dir in boxes:
-        to = addp(robot, dir)
+        to = robot + dir
         if grid[to] == ".":
             robot = to
             continue
@@ -78,12 +78,12 @@ def wide_gps_coordinates(s: str) -> int:
         robot = to
         box_destinations = []
         for p in boxes:
-            box_destinations.append((addp(p, dir), grid[p]))
+            box_destinations.append((p + dir, grid[p]))
             grid[p] = "."
         for p, c in box_destinations:
             grid[p] = c
 
-    return sum(x + y * 100 for x, y in grid.findall("["))
+    return sum(x + y * 100 for x, y in map(grid.xy, grid.findall("[")))
 
 
 if __name__ == "__main__":
