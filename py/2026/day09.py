@@ -1,7 +1,7 @@
 from aoc import main
-from aoc.coords import Dir, Grid, Point, Vector, addp, subp
+from aoc.plane import XY, Dir, addp, parse_chars, subp
 
-TRACES: dict[str, tuple[set[Vector], int]] = {
+TRACES: dict[str, tuple[set[XY], int]] = {
     ".": (set(Dir), 0),
     "|": ({Dir.N, Dir.S}, 2),
     "-": ({Dir.E, Dir.W}, 3),
@@ -14,12 +14,11 @@ TRACES: dict[str, tuple[set[Vector], int]] = {
 TRACE_EDGES = {c: dirs for c, (dirs, _) in TRACES.items()}
 TRACE_COSTS = {frozenset(dirs): cost for _, (dirs, cost) in TRACES.items() if cost}
 
-Edges = dict[Point, set[Point]]
+Edges = dict[XY, set[XY]]
 
 
 def parse(s: str) -> Edges:
-    grid = Grid(s)
-    return {p: {addp(p, d) for d in TRACE_EDGES[c]} for p, c in grid.data.items() if c != "#"}
+    return {p: {addp(p, d) for d in TRACE_EDGES[c]} for p, c in parse_chars(s).items() if c != "#"}
 
 
 def time_to_print(edges: Edges) -> int:
@@ -48,7 +47,7 @@ def partial_repair(edges: Edges) -> Edges:
     return edges
 
 
-def other_endpoint(edges: Edges, prev: Point, cur: Point) -> Point:
+def other_endpoint(edges: Edges, prev: XY, cur: XY) -> XY:
     while len(edges[cur]) == 2:
         (step,) = edges[cur] - {prev}
         prev, cur = cur, step

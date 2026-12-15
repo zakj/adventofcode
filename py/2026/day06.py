@@ -3,8 +3,8 @@ from itertools import product
 from math import isqrt
 
 from aoc import main
-from aoc.coords import Point, subp
 from aoc.parse import all_numbers
+from aoc.plane import XY, subp
 
 Lights = dict[int, set[int]]
 
@@ -19,7 +19,7 @@ def parse(s: str) -> Lights:
     return lights
 
 
-def build_grid(lights: Lights) -> dict[int, Point]:
+def build_grid(lights: Lights) -> dict[int, XY]:
     corner = next(n for n in lights if len(lights[n]) == 2)
     grid = {corner: (0, 0)}
     size = isqrt(len(lights))
@@ -48,7 +48,7 @@ def center_light(lights: Lights) -> int:
     return next(n for n, p in grid.items() if p == mid)
 
 
-def orient(p: Point, sx: int, sy: int, swap: bool) -> Point:
+def orient(p: XY, sx: int, sy: int, swap: bool) -> XY:
     x, y = p
     if swap:
         x, y = y, x

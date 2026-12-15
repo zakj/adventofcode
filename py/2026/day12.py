@@ -4,11 +4,11 @@ from dataclasses import dataclass
 from itertools import combinations
 
 from aoc import main
-from aoc.coords import Dir, Grid, Point, Vector, addp, opposite
 from aoc.graph import Edges, WeightFn, shortest_path_length
+from aoc.plane import XY, Dir, Grid, Point, opposite
 from aoc.util import chunks
 
-Costs = dict[frozenset[Vector], int]
+Costs = dict[frozenset[XY], int]
 
 
 @dataclass
@@ -25,18 +25,18 @@ def parse(s: str) -> dict[str, Room]:
     return rooms
 
 
-def center(grid: Grid) -> dict[Vector, Point]:
+def center(grid: Grid) -> dict[XY, Point]:
     mid_x, mid_y = grid.width // 2, grid.height // 2
     return {
-        Dir.N: (mid_x, 0),
-        Dir.E: (grid.width - 1, mid_y),
-        Dir.S: (mid_x, grid.height - 1),
-        Dir.W: (0, mid_y),
+        Dir.N: grid.p(mid_x, 0),
+        Dir.E: grid.p(grid.width - 1, mid_y),
+        Dir.S: grid.p(mid_x, grid.height - 1),
+        Dir.W: grid.p(0, mid_y),
     }
 
 
 def measure_exits[T: Hashable](
-    edges: Edges[T], exits: dict[Vector, T], weight: WeightFn[T] | None = None
+    edges: Edges[T], exits: dict[XY, T], weight: WeightFn[T] | None = None
 ) -> Costs:
     costs = {}
     for start, end in combinations(Dir, 2):
@@ -48,7 +48,7 @@ def measure_exits[T: Hashable](
 
 def mundane_costs(grid: Grid) -> Costs:
     walkable = set(grid.findall("."))
-    edges = {p: {n for n in Dir.neighbors(p) if n in walkable} for p in walkable}
+    edges = {p: {n for n in grid.neighbors(p) if n in walkable} for p in walkable}
     return measure_exits(edges, center(grid))
 
 
@@ -61,7 +61,7 @@ def scale_up_costs(grid: Grid, sub_costs: dict[str, Costs]) -> Costs:
         edges[v].add(u)
         weights[u, v] = weights[v, u] = cost
 
-    for p, name in grid.data.items():
+    for p, name in grid.items():
         costs = sub_costs[name]
 
         for a, b in combinations(Dir, 2):
@@ -70,7 +70,7 @@ def scale_up_costs(grid: Grid, sub_costs: dict[str, Costs]) -> Costs:
                 connect((p, a), (p, b), cost)
 
         for side in Dir:
-            npos = addp(p, side)
+            npos = p + grid.offset(*side)
             if npos in grid:
                 connect((p, side), (npos, opposite(side)), 1)
 

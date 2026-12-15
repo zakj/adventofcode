@@ -1,13 +1,13 @@
 from itertools import combinations
 
 from aoc import main
-from aoc.coords import Grid, Point, find_bounds
+from aoc.plane import XY, find_bounds, parse_points
 
-Trees = set[Point]
+Trees = set[XY]
 
 
 def parse(s: str) -> Trees:
-    return set(Grid(s).findall("#"))
+    return parse_points(s, "#")
 
 
 def count_aligned_squares(trees: Trees) -> int:

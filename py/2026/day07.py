@@ -2,17 +2,17 @@ from dataclasses import dataclass
 from typing import Literal
 
 from aoc import main
-from aoc.coords import Point, addp
 from aoc.linalg import to_reduced_row_echelon_form
 from aoc.parse import all_numbers, line_parser
+from aoc.plane import XY, addp
 
-Coeffs = tuple[dict[str, int], Point]
+Coeffs = tuple[dict[str, int], XY]
 
 
 @dataclass(frozen=True)
 class At:
     name: str
-    p: Point
+    p: XY
 
 
 @dataclass(frozen=True)
@@ -32,7 +32,7 @@ class Between:
 class Relative:
     name: str
     base: str
-    offset: Point
+    offset: XY
 
     def to_coeffs(self) -> Coeffs:
         # name = base + offset
@@ -59,13 +59,13 @@ def parse(line: str) -> Instruction:
             raise ValueError(f"unmatched: {line}")
 
 
-def point_str(p: Point) -> str:
+def point_str(p: XY) -> str:
     x, y = p
     return f"{x},{y}"
 
 
-def propagate(items: list[Instruction]) -> tuple[dict[str, Point], list[Pending]]:
-    known: dict[str, Point] = {item.name: item.p for item in items if isinstance(item, At)}
+def propagate(items: list[Instruction]) -> tuple[dict[str, XY], list[Pending]]:
+    known: dict[str, XY] = {item.name: item.p for item in items if isinstance(item, At)}
     pending: list[Pending] = [item for item in items if not isinstance(item, At)]
     while True:
         todo: list[Pending] = []
@@ -90,7 +90,7 @@ def propagate(items: list[Instruction]) -> tuple[dict[str, Point], list[Pending]
 
 
 def build_row(
-    item: Pending, known: dict[str, Point], columns: dict[str, int], axis: Literal[0, 1]
+    item: Pending, known: dict[str, XY], columns: dict[str, int], axis: Literal[0, 1]
 ) -> list[int]:
     amounts, constant = item.to_coeffs()
     row = [0] * len(columns)
@@ -105,7 +105,7 @@ def build_row(
 
 def solve_axis(
     pending: list[Pending],
-    known: dict[str, Point],
+    known: dict[str, XY],
     columns: dict[str, int],
     key: str,
     axis: Literal[0, 1],
