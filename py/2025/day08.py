@@ -4,8 +4,8 @@ from math import dist, prod
 
 from aoc import main
 from aoc.collections import DisjointSet
-from aoc.coords import Point3
 from aoc.parse import all_numbers
+from aoc.plane import Point3
 
 type Distance = tuple[float, Point3, Point3]
 type Circuits = DisjointSet[Point3]

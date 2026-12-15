@@ -1,28 +1,40 @@
 from aoc import main
-from aoc.coords import Dir8, Grid, Point
+from aoc.plane import Grid, Point
 
 
-def accessible_rolls(rolls: set[Point]) -> set[Point]:
-    def neighbor_rolls(p: Point) -> list[Point]:
-        return [n for n in Dir8.neighbors(p) if n in rolls]
+def parse(s: str) -> Grid:
+    grid = Grid(s)
+    for p in grid.findall("."):
+        del grid[p]
+    return grid
 
-    return {p for p in rolls if len(neighbor_rolls(p)) < 4}
+
+def neighbor_rolls(grid: Grid, p: Point) -> set[Point]:
+    return {p + d for d in grid.dirs8 if p + d in grid}
 
 
-def removable_rolls(rolls: set[Point]) -> set[Point]:
-    to_remove = None
+def is_accessible(grid: Grid, p: Point) -> bool:
+    return len(neighbor_rolls(grid, p)) < 4
+
+
+def accessible_rolls(grid: Grid) -> set[Point]:
+    return {p for p in grid if is_accessible(grid, p)}
+
+
+def removable_rolls(grid: Grid) -> set[Point]:
+    todo = set(grid)
     removed = set()
-    while True:
-        to_remove = accessible_rolls(rolls)
-        if not to_remove:
-            break
-        rolls -= to_remove
-        removed |= to_remove
+    while todo:
+        p = todo.pop()
+        if is_accessible(grid, p):
+            removed.add(p)
+            del grid[p]
+            todo |= neighbor_rolls(grid, p)
     return removed
 
 
 if __name__ == "__main__":
     main(
-        lambda s: len(accessible_rolls(set(Grid(s).findall("@")))),
-        lambda s: len(removable_rolls(set(Grid(s).findall("@")))),
+        lambda s: len(accessible_rolls(parse(s))),
+        lambda s: len(removable_rolls(parse(s))),
     )

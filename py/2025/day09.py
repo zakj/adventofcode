@@ -2,18 +2,12 @@ from itertools import combinations, pairwise
 
 from aoc import main
 from aoc.collections import SummedAreaTable
-from aoc.coords import (
-    Dir,
-    Point,
-    area,
-    find_bounds,
-    line_between,
-)
 from aoc.parse import all_numbers, line_parser
+from aoc.plane import XY, Dir, area, find_bounds, line_between
 
 
 @line_parser
-def parse(line: str) -> Point:
+def parse(line: str) -> XY:
     x, y = all_numbers(line)
     return x, y
 
@@ -23,7 +17,7 @@ def largest_rectangle(input: str) -> int:
     return max(area(a, b) for a, b in combinations(red_tiles, 2))
 
 
-def compress(points: list[Point]) -> dict[Point, Point]:
+def compress(points: list[XY]) -> dict[XY, XY]:
     uniq_x = list(sorted({p[0] for p in points}))
     uniq_y = list(sorted({p[1] for p in points}))
     x_map = {x: i for i, x in enumerate(uniq_x)}
@@ -35,7 +29,7 @@ def largest_contained_rectangle(input: str):
     red_tiles = parse(input)
     to_compressed = compress(red_tiles)
     compressed_tiles = list(to_compressed.values())
-    is_outside: dict[Point, bool] = {p: False for p in compressed_tiles}
+    is_outside: dict[XY, bool] = {p: False for p in compressed_tiles}
 
     # mark the border as known-inside for flood fill
     for a, b in pairwise([compressed_tiles[-1], *compressed_tiles]):
@@ -49,7 +43,7 @@ def largest_contained_rectangle(input: str):
     maxx, maxy = maxx + 1, maxy + 1
 
     # TODO is there a cleaner way?
-    def in_grid(p: Point) -> bool:
+    def in_grid(p: XY) -> bool:
         return minx <= p[0] <= maxx and miny <= p[1] <= maxy
 
     queue = {(minx, miny)}

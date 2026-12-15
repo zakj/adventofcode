@@ -4,24 +4,23 @@ from functools import cache
 from typing import Self
 
 from aoc import main
-from aoc.coords import Grid, Point
 from aoc.parse import paras
+from aoc.plane import XY, parse_points
 
 
 @dataclass(frozen=True)
 class Present:
-    cells: frozenset[Point]
+    cells: frozenset[XY]
 
     @classmethod
     def from_string(cls, s: str) -> Self:
-        grid = Grid(s)
-        return cls(frozenset(grid.findall("#")))
+        return cls(frozenset(parse_points(s, "#")))
 
     def __len__(self) -> int:
         return len(self.cells)
 
     @staticmethod
-    def _normalize(cells: set[Point] | frozenset[Point]) -> frozenset[Point]:
+    def _normalize(cells: set[XY] | frozenset[XY]) -> frozenset[XY]:
         min_x = min(x for x, _ in cells)
         min_y = min(y for _, y in cells)
         return frozenset((x - min_x, y - min_y) for x, y in cells)

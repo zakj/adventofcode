@@ -1,7 +1,7 @@
 from functools import cache
 
 from aoc import main
-from aoc.coords import Dir, Grid, Point, addp
+from aoc.plane import Grid, Point
 
 
 def parse(input: str) -> tuple[Grid, Point]:
@@ -15,7 +15,7 @@ def count_splits(grid: Grid, start: Point) -> int:
     splits = 0
     while queue:
         beam = queue.pop()
-        beam = addp(beam, Dir.S)
+        beam += grid.S
         if beam in visited:
             continue
         visited.add(beam)
@@ -23,21 +23,23 @@ def count_splits(grid: Grid, start: Point) -> int:
             pass
         elif grid[beam] == "^":
             splits += 1
-            queue.append(addp(beam, Dir.W))
-            queue.append(addp(beam, Dir.E))
+            queue.append(beam + grid.W)
+            queue.append(beam + grid.E)
         else:
             queue.append(beam)
     return splits
 
 
-@cache
-def count_timelines(grid: Grid, p: Point) -> int:
-    if p not in grid:
-        return 1
-    if grid[p] == "^":
-        left, right = addp(p, Dir.W), addp(p, Dir.E)
-        return count_timelines(grid, left) + count_timelines(grid, right)
-    return count_timelines(grid, addp(p, Dir.S))
+def count_timelines(grid: Grid, start: Point) -> int:
+    @cache
+    def count(p: Point) -> int:
+        if p not in grid:
+            return 1
+        if grid[p] == "^":
+            return count(p + grid.W) + count(p + grid.E)
+        return count(p + grid.S)
+
+    return count(start)
 
 
 if __name__ == "__main__":
