@@ -75,12 +75,18 @@ class Plane:
 
 
 class Grid[T = str](Plane, dict[Point, T]):
-    def __init__(self, s: str, mapfn: Callable[[str], T] | None = None) -> None:
+    def __init__(self, s: str, mapfn: Callable[[str], T] | None = None, *, drop: str = "") -> None:
         lines = s.splitlines()
         Plane.__init__(self, max(len(line) for line in lines), len(lines))
         p, f = self.p, mapfn or (lambda c: c)
         dict.__init__(
-            self, ((p(x, y), f(c)) for y, line in enumerate(lines) for x, c in enumerate(line))
+            self,
+            (
+                (p(x, y), f(c))
+                for y, line in enumerate(lines)
+                for x, c in enumerate(line)
+                if c not in drop
+            ),
         )
 
     def __repr__(self) -> str:
