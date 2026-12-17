@@ -1,5 +1,5 @@
 from aoc import main
-from aoc.graph import Goal, all_shortest_paths, shortest_path_length
+from aoc.graph import all_shortest_paths, shortest_path_length
 from aoc.plane import Grid, Point, Vector
 
 type Node = tuple[Point, Vector]
@@ -22,13 +22,13 @@ class Maze:
 
 def lowest_reindeer_score(s: str) -> int:
     G = Maze(s)
-    goal = Goal[Node](lambda node: node[0] == G.end)
+    goal = lambda node: node[0] == G.end
     return shortest_path_length(G, G.start, goal, weight=G.weight)
 
 
 def count_best_seats(s: str) -> int:
     G = Maze(s)
-    goal = Goal[Node](lambda node: node[0] == G.end)
+    goal = lambda node: node[0] == G.end
     seats = set()
     # TODO: would A* be faster? maybe not, because of dead ends
     for path in all_shortest_paths(G, G.start, goal, weight=G.weight):

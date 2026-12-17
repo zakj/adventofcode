@@ -9,11 +9,11 @@ dependencies = ["aoc", "aocli"]
 
 [dependency-groups]
 dev = [
-    "pytest>=9.0.2",
-    "pytest-cov>=7.0.0",
-    "pytest-watcher>=0.4.3",
-    "ruff>=0.17.7",
-    "ty>=1.4.0",
+  "pytest>=9.0.2",
+  "pytest-cov>=7.0.0",
+  "pytest-watcher>=0.4.3",
+  "ruff>=0.17.7",
+  "ty>=1.4.0",
 ]
 
 [tool.uv.sources]
@@ -50,6 +50,7 @@ isort.known-first-party = ["aoc"]
 select = ["B", "E", "F", "FURB", "I", "RUF", "SIM", "UP", "W"]
 ignore = [
   "B023", # function definition does not bind loop variable
+  "E731", # do not assign a lambda
   "E741", # ambiguous variable name
 ]
 allowed-confusables = ["×"]

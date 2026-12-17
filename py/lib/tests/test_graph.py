@@ -1,7 +1,6 @@
 from typing import ClassVar
 
 from aoc.graph import (
-    Goal,
     all_shortest_path_lengths,
     all_shortest_paths,
     shortest_path,
@@ -48,15 +47,6 @@ class WeightedGraph:
         return self.weights[a, b]
 
 
-class TestGoal:
-    def test_goal_matches(self):
-        goal = Goal[int](lambda x: x > 5)
-        assert goal == 6
-        assert goal == 10
-        assert goal != 5
-        assert goal != 3
-
-
 class TestShortestPathLength:
     def test_simple_path(self):
         G = simple_graph()
@@ -95,10 +85,10 @@ class TestShortestPathLength:
         assert 3 not in distances
         assert 4 not in distances
 
-    def test_with_goal(self):
+    def test_with_callable_target(self):
         G = diamond_graph()
-        goal = Goal(lambda x: x == 4)
-        assert shortest_path_length(G, 1, goal) == 2
+        target = lambda x: x == 4
+        assert shortest_path_length(G, 1, target) == 2
 
 
 class TestShortestPath:
@@ -131,10 +121,10 @@ class TestShortestPath:
         path = shortest_path(G, "A", "D", G.weight)
         assert path == ["A", "B", "D"]  # Cost 2, not A->C->D (cost 6)
 
-    def test_with_goal(self):
+    def test_with_callable_target(self):
         G = diamond_graph()
-        goal = Goal(lambda x: x == 4)
-        path = shortest_path(G, 1, goal)
+        target = lambda x: x == 4
+        path = shortest_path(G, 1, target)
         assert path[0] == 1
         assert path[-1] == 4
 
@@ -193,10 +183,10 @@ class TestAllShortestPaths:
         assert [1, 3, 2] in paths
         assert [1, 4, 2] in paths
 
-    def test_with_goal(self):
+    def test_with_callable_target(self):
         G = diamond_graph()
-        goal = Goal(lambda x: x == 4)
-        paths = all_shortest_paths(G, 1, goal)
+        target = lambda x: x == 4
+        paths = all_shortest_paths(G, 1, target)
         assert len(paths) == 2
         assert [1, 2, 4] in paths
         assert [1, 3, 4] in paths
@@ -235,10 +225,10 @@ class TestBFS:
         assert len(bfs_paths) == len(dijkstra_paths) == 2
         assert set(map(tuple, bfs_paths)) == set(map(tuple, dijkstra_paths))
 
-    def test_bfs_with_goal(self):
+    def test_bfs_with_callable_target(self):
         G = diamond_graph()
-        goal = Goal(lambda x: x == 4)
-        result = shortest_path_length(G, 1, goal)
+        target = lambda x: x == 4
+        result = shortest_path_length(G, 1, target)
         assert result == 2
 
 

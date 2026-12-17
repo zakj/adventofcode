@@ -3,9 +3,11 @@ from collections import defaultdict, deque
 from collections.abc import Callable, Hashable, Iterator
 from heapq import heappop, heappush
 from itertools import product
-from typing import Protocol, cast, overload
+from typing import Protocol, overload
 
+type Target[T] = T | Callable[[T], bool]
 type WeightFn[T] = Callable[[T, T], int]
+_NOTHING = object()
 
 
 class Edges[T: Hashable](Protocol):
@@ -24,33 +26,9 @@ class IterableEdges[T: Hashable](Protocol):
         ...
 
 
-class Comparable(Protocol):
-    def __eq__(self, other: object, /) -> bool: ...
-
-
-class Goal[T]:
-    """Used for handling cases where multiple nodes can be a target.
-
-    For example, some puzzles ask for the shortest path to a given point on a
-    grid, but direction is part of a node's state. In that case, we might do
-    something like:
-
-    type Node = tuple[Point, Vector]
-    goal = Goal(lambda node: node[0] == (goal_x, goal_y))
-    shortest_path(G, start, goal)
-    """
-
-    def __init__(self, check: Callable[[T], bool]):
-        self.check = check
-
-    def __eq__(self, other: object, /) -> bool:
-        # A Goal is only ever compared against nodes of type T.
-        return self.check(cast(T, other))
-
-
 @overload
 def shortest_path_length[T: Hashable](
-    G: Edges[T], source: T, target: Comparable, weight: WeightFn[T] | None = None
+    G: Edges[T], source: T, target: Target[T], weight: WeightFn[T] | None = None
 ) -> int: ...
 
 
@@ -63,7 +41,7 @@ def shortest_path_length[T: Hashable](
 def shortest_path_length[T: Hashable](
     G: Edges[T],
     source: T,
-    target: Comparable | None = None,
+    target: Target[T] | None = None,
     weight: WeightFn[T] | None = None,
 ) -> int | dict[T, int]:
     if weight is None:
@@ -79,7 +57,7 @@ def shortest_path_length[T: Hashable](
 def shortest_path[T: Hashable](
     G: Edges[T],
     source: T,
-    target: Comparable,
+    target: Target[T],
     weight: WeightFn[T] | None = None,
 ) -> list[T]:
     if weight is None:
@@ -99,7 +77,7 @@ def shortest_path[T: Hashable](
 def all_shortest_paths[T: Hashable](
     G: Edges[T],
     source: T,
-    target: Comparable,
+    target: Target[T],
     weight: WeightFn[T] | None = None,
 ) -> list[list[T]]:
     if weight is None:
@@ -146,7 +124,7 @@ def _bfs[T: Hashable](
 def _bfs[T: Hashable](
     G: Edges[T],
     source: T,
-    target: Comparable,
+    target: Target[T],
     *,
     with_path=False,
     with_all_paths=False,
@@ -156,7 +134,7 @@ def _bfs[T: Hashable](
 def _bfs[T: Hashable](
     G: Edges[T],
     source: T,
-    target: Comparable | None,
+    target: Target[T] | None,
     *,
     with_path=False,
     with_all_paths=False,
@@ -164,6 +142,7 @@ def _bfs[T: Hashable](
     distance: dict[T, int] = {source: 0}
     previous: dict[T, list[T]] = {}
 
+    target_node, target_fn = (_NOTHING, target) if callable(target) else (target, None)
     end = None
     queue = deque([source])
     while queue:
@@ -172,7 +151,7 @@ def _bfs[T: Hashable](
 
         if with_all_paths and end is not None and cur_dist > distance[end]:
             break
-        if cur == target:
+        if cur == target_node or (target_fn is not None and target_fn(cur)):
             end = cur
             if not with_all_paths:
                 break
@@ -205,7 +184,7 @@ def _dijkstra[T: Hashable](
 def _dijkstra[T: Hashable](
     G: Edges[T],
     source: T,
-    target: Comparable,
+    target: Target[T],
     weight: WeightFn[T],
     *,
     with_path=False,
@@ -216,7 +195,7 @@ def _dijkstra[T: Hashable](
 def _dijkstra[T: Hashable](
     G: Edges[T],
     source: T,
-    target: Comparable | None,
+    target: Target[T] | None,
     weight: WeightFn[T],
     *,
     with_path=False,
@@ -226,6 +205,7 @@ def _dijkstra[T: Hashable](
     seen: dict[T, int] = {}
     previous: dict[T, list[T]] = {}
 
+    target_node, target_fn = (_NOTHING, target) if callable(target) else (target, None)
     end = None
     heap = [(0, source)]
     while heap:
@@ -236,7 +216,7 @@ def _dijkstra[T: Hashable](
         distance[cur] = d
         if with_all_paths and end is not None and d > distance[end]:
             break
-        if cur == target:
+        if cur == target_node or (target_fn is not None and target_fn(cur)):
             end = cur
             if not with_all_paths:
                 break

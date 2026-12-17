@@ -2,7 +2,7 @@ from functools import cache
 from math import prod
 
 from aoc import main
-from aoc.graph import Goal, shortest_path_length
+from aoc.graph import shortest_path_length
 from aoc.parse import paras
 from aoc.plane import Grid, Point
 
@@ -25,7 +25,7 @@ def build_edges(grid: Grid) -> Edges:
 
 def independent_robots(grid: Grid) -> int:
     edges = build_edges(grid)
-    goal = Goal[Point](lambda p: grid[p] == "S")
+    goal = lambda p: grid[p] == "S"
     return sum(shortest_path_length(edges, robot, goal) for robot in grid.findall("@"))
 
 
@@ -50,11 +50,10 @@ def synced_robots(grid: Grid) -> int:
     def heuristic(state: State) -> int:
         return max(map(dist.__getitem__, state))
 
-    goal = Goal(lambda state: heuristic(state) == 0)
     cost = shortest_path_length(
         SyncedMaze(grid),
         robots,
-        goal,
+        lambda state: heuristic(state) == 0,
         weight=lambda u, v: 1 + heuristic(v) - heuristic(u),
     )
     return cost + heuristic(robots)

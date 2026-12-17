@@ -1,6 +1,6 @@
 from aoc import main
 from aoc.coords import Dir, Grid, Point
-from aoc.graph import Goal, shortest_path_length
+from aoc.graph import shortest_path_length
 
 
 # TODO consider supporting multiple starts in _dijkstra so I don't have to do
@@ -27,7 +27,7 @@ def to_start(s: str) -> int:
 
 def to_any_a(s: str) -> int:
     G = ReversedHeightMap(s)
-    goal = Goal[Point](lambda n: G.grid[n] in "Sa")
+    goal = lambda n: G.grid[n] in "Sa"
     return shortest_path_length(G, G.start, goal)
 
 
